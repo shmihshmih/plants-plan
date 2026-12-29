@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мои 6 соток · Ленинградская область</title><link rel="stylesheet" href="style.css">
+<script defer src="veg.js"></script><script defer src="fruit.js"></script><script defer src="guide.js"></script><script defer src="greens.js"></script><script defer src="planting.js"></script><script defer src="flowers.js"></script><script defer src="allergy.js"></script><script defer src="nursery.js"></script><script defer src="expansion.js"></script><script defer src="app.js"></script></head>
+<body><header><div class="wrap top">
+<button id="logo"><svg viewBox="0 0 42 42" width="40" height="40" fill="currentColor"><path d="M22 24Q17 5 40 4Q40 25 22 24M18 27Q2 28 2 11Q21 11 18 27"/><path d="M21 37Q19 22 31 14M21 32L11 21M7 37Q20 32 34 37" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>Мои 6 соток</button>
+<nav id="nav"></nav><button id="saved"></button></div></header>
+<main class="wrap">
+<section class="hero"><div><h1 id="title"></h1><div id="region"></div></div><img src="garden.png" alt=""></section>
+<section id="controls"><div id="filters"><label id="search"><input type="search" placeholder="Найти культуру" aria-label="Найти культуру"></label>
+<label id="group"><select aria-label="Группа культур"><option value="">Все культуры</option><option>Овощи</option><option>Зелень</option><option>Ягоды</option><option>Фрукты</option></select></label>
+<label id="place"><select aria-label="Место выращивания"><option value="">Все места</option><option value="Грунт">Открытый грунт</option><option>Теплица</option><option value="Дом">Квартира</option></select></label>
+<div id="mode"></div></div>
+<div id="legend"></div></section>
+<div id="result"></div></main>
+<dialog id="card"><form method="dialog"><button aria-label="Закрыть">×</button></form><article></article></dialog>
+</body></html>
