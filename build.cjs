@@ -2,12 +2,12 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const read = (file, encoding = 'utf8') => fs.readFileSync(path.join(__dirname, 'src', file), encoding)
-const scripts = ['veg.js', 'fruit.js', 'guide.js', 'greens.js', 'planting.js', 'flowers.js', 'allergy.js', 'nursery.js', 'expansion.js', 'app.js'].map(file => read(file)).join(';\n')
+const scripts = ['veg.js', 'fruit.js', 'guide.js', 'greens.js', 'planting.js', 'flowers.js', 'allergy.js', 'nursery.js', 'stock.js', 'expansion.js', 'app.js'].map(file => read(file)).join(';\n')
 let html = read('index.html')
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + read('style.css') + '</style>')
   .replace(/<script defer src="([^"]+)"><\/script>/g, '')
   .replace('</body>', () => '<script>' + scripts + '</script></body>')
-for (const name of ['garden.png', 'plants.png', 'flowers.png', 'nursery.png', 'expansion.png']) {
+for (const name of ['garden.png', 'plants.png', 'flowers.png', 'nursery.png', 'expansion.png', 'stock.png']) {
   html = html.replace(name, 'data:image/png;base64,' + read(name, null).toString('base64'))
 }
 fs.writeFileSync(path.join(__dirname, 'index.html'), html)

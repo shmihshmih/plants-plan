@@ -51,6 +51,8 @@ const when=i=>({'Дом':indoors,'Грунт':outdoor,'Теплица':greenhous
 const active=(r,m)=>r.split(',').some(pair=>{const [a,b=a]=pair.split('-').map(Number);return m>=a&&m<=b})
 const jobs=(i,m)=>when(i).flatMap((r,k)=>active(r,m)?[k]:[])
 function art(i){
+ const tile=stock[i-nurseryStart]?.tile
+ if(tile!==undefined)return '<span class="art stock-plant" style="background-position:'+tile%3*50+'% '+Math.floor(tile/3)*50+'%" aria-hidden="true"></span>'
  if(i>=nurseryStart+lots.length)return '<span class="art extra-plant extra-'+(i-nurseryStart-lots.length)+'" aria-hidden="true"></span>'
  if(isNursery(i))return '<span class="art seedling" style="background-position:'+(i-nurseryStart)*50+'% center"></span>'
  if(isFlower(i)){
@@ -73,7 +75,7 @@ function openCard(i){
  $('article').innerHTML='<div class="cardname">'+art(i)+'<h2>'+p[0]+'</h2>'+bookmark(i)+'</div><b>'+(isFlower(i)?p[11]+' · '+p[12]:isNursery(i)?p[11]+' · '+p[2]:p[2])+'</b>'+
  (illustrated?planting.panel(p===mint,place.value==='Дом'?0:place.value==='Теплица'?2:1)+'<h3>Сроки '+({'Дом':'в квартире','Теплица':'в теплице'}[place.value]||'в открытом грунте')+'</h3>':'')+
  '<div class="dates">'+when(i).map((range,k)=>range?'<div>'+(isNursery(i)&&k===1?badge(k).replace(phases[1],'Посадка в горшок'):badge(k))+'<strong>'+range.replace(/\d+/g,m=>short[m-1]).replaceAll('-','–').replaceAll(',',', ')+'</strong></div>':'').join('')+'</div>'+
- (isNursery(i)?nurserySeasons(i-nurseryStart):'')+
+ (isNursery(i)?'<h3>Где купить в СПб и Ленобласти</h3>'+stockOffer(i-nurseryStart)+nurserySeasons(i-nurseryStart):'')+
  allergyCard(p[0])+
  (place.value==='Дом'&&indoors[i]?'<p>Для квартиры показан пример с досветкой. '+(illustrated?'Зимой урожай зависит от освещения и температуры.':'Сроки ниже относятся к участку.')+'</p>'+detail(6):'')+
  ['Условия и сорт','Как посадить','Полив','Чем подкармливать','Уход и защита',isFlower(i)?'Цветение и обрезка':isNursery(i)?'Готовность к продаже':'Как собрать урожай'].map((h,j)=>'<h3>'+h+'</h3><p>'+p[4+j]+'</p>').join('')+
@@ -102,6 +104,7 @@ function render(){
  $('#saved').classList.toggle('selected',page===4)
  $('#title').textContent=page===0?'Календарь посадок':floral?'Цветы для дачи':page===6?'Мини-питомник':pages[page]
  document.body.classList.toggle('has-nursery',page===6)
+ $('#stock-filter').hidden=!nursery
  $('#controls').hidden=page===2||page===3
  $('#mode').hidden=!calendar&&!floral&&!nursery
  $('#legend').hidden=!calendar||nursery
@@ -109,8 +112,12 @@ function render(){
  $('#mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('active'))))
  const res=$('#result'),left=$('.sheet')?.scrollLeft
  if(nursery){
+   const balcony=stockFilter==='balcony'
+   $('.nursery-art').classList.toggle('balcony-art',balcony)
+   $('.nursery-art').innerHTML=balcony?balconyArt:''
+   $('#stock-filter').innerHTML=stockFilters()
    res.innerHTML=gallery?nurseryView():monthly?nurseryMonthView(month):nurseryYearView()
-   if(gallery)updateSales()
+   if($('#sales'))updateSales()
    return
  }
  if(page===2){res.innerHTML='<section class="examples"><h2>Схемы посадки</h2>'+[mintId,lettuceId].map(i=>'<button data-open="'+i+'">'+art(i)+plants[i][0]+'</button>').join('')+'</section>'+allergyGuide()+guide.map((_,j)=>detail(j)).join('');return}
@@ -144,6 +151,7 @@ function render(){
 function reset(){search.value=group.value=place.value=''}
 $('#logo').dataset.page=0
 $('.hero').insertAdjacentHTML('beforeend','<div class="bouquet" aria-hidden="true">'+[9,1,4,0,5].map(j=>art(flowerStart+j)).join('')+'</div>')
+const balconyArt=stock.map((p,j)=>p.balcony&&!p.annual?art(nurseryStart+j):'').filter(Boolean).slice(0,3).join('')
 $('.hero').insertAdjacentHTML('beforeend','<div class="nursery-art" aria-hidden="true"></div>')
 $('#saved').dataset.page=4
 $('#saved').innerHTML=icon('mark')+'Избранное'
@@ -187,15 +195,17 @@ document.addEventListener('click',e=>{
  try{localStorage.setItem('garden-favs',JSON.stringify(fav))}catch{}
  if(page!==4||$('#card').open)document.querySelectorAll('[data-save="'+i+'"]').forEach(b=>b.outerHTML=bookmark(i))
  if(page!==4)return
- }else if('page'in d){page=+d.page;switchFilters(page===5);reset();monthly=false;gallery=true;window.scrollTo(0,0)
+ }else if('page'in d){page=+d.page;switchFilters(page===5);reset();monthly=false;gallery=true;stockFilter='all';window.scrollTo(0,0)
    if((location.hash==='#flowers'&&page!==5)||(location.hash==='#allergy'&&page!==2))history.replaceState(null,'',location.pathname+location.search)
  }
  else if('clear'in d)reset()
+ else if('stock'in d)stockFilter=d.stock
  else if('view'in d){monthly=d.view==='1';gallery=d.view==='2'}
  else if('month'in d){month=+d.month;monthly=true;gallery=false}
  else if('help'in d){$('article').innerHTML='<h2>'+guide[0][0]+'</h2>'+(page===5?'<p>Розовые полосы показывают примерный период цветения взрослых растений. Луковичные после осенней посадки зацветут следующей весной. Пионам может понадобиться несколько лет. Нажмите на месяц, чтобы увидеть работы, или на название цветка для инструкции.</p>':guide[0][2].split('\n').map(s=>'<p>'+s+'</p>').join('')+link(sources[0]));$('#card').showModal();return}
  else return
  render()
+ if('stock'in d)$('#stock-filter [aria-pressed=true]').focus({preventScroll:true})
  if(page===6&&'month'in d&&$('#mode').getBoundingClientRect().top<0)$('#mode').scrollIntoView()
 })
 render()

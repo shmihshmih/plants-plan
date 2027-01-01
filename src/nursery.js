@@ -6,10 +6,17 @@ const nurseryRefs = [
   ['АППМ','Зимовка в контейнерном питомнике · стр. 68','https://www.ruspitomniki.ru/upload/file/sbornik_dokladov_vi_konferencii_appm.pdf#page=68'],
   ['Мартин-сад','Хвойные в контейнерах зимой','https://www.martin-sad.ru/advices/khvoynyye/kak-sokhranit-khvojnoe-rastenie-v-kontejnere-v-zimnij-period/']
 ]
+const beloostrov=['Белоостровский питомник','СПб, Белоостров']
+const favn=['Фавн','СПб, Шушары и север города']
+const ogorodMarket=['Огород Маркет','СПб, Бухарестская, 96']
+const fazenda=['Зелёная Фазенда','СПб, Зеленогорск']
 const lots = [
-  {name:'Брабант',latin:'Brabant',count:40,low:150,high:250,price:690},
-  {name:'Смарагд',latin:'Smaragd',count:30,low:150,high:150,price:850},
-  {name:'Лаймлайт',latin:'Limelight',count:30,low:240,high:240,price:720}
+  {name:'Брабант',latin:'Brabant',count:40,low:150,high:250,price:690,
+    offer:[beloostrov,'Саженец, 1 л','https://sagenec.com/hvojnye-rasteniya/tuya-zapadnaya-brabant-kontejner-1-0l']},
+  {name:'Смарагд',latin:'Smaragd',count:30,low:150,high:150,price:850,
+    offer:[beloostrov,'Саженец, 5 л','https://sagenec.com/hvojnye-rasteniya/tuya-zapadnaya-smaragd-5-0l']},
+  {name:'Лаймлайт',latin:'Limelight',count:30,low:240,high:240,price:720,
+    offer:[favn,'Саженцы в горшках от P9','https://www.favn-pitomnik.ru/collection/laymlayt']}
 ]
 const nurseryPlants = lots.map((lot,i)=>{
   const hydrangea=i===2
@@ -67,8 +74,25 @@ function nurseryIdeas(rows){
   return rows.map(([name,idea,related])=>`<div><b>${name}</b><p>${idea}</p>${related?'<button data-open="'+plants.findIndex(p=>p[0]===related)+'">Карточка культуры</button>':''}</div>`).join('')
 }
 function nurseryView(){
+  const garden=stockFilter!=='balcony'
   return `<section class="nursery">
-  <div class="nursery-plan"><div><b>Первый сезон</b><p>Дорастите три сорта в контейнерах. Расширение планируйте после проверки первой зимовки.</p></div>
+  <p class="offer-note">${icon('pin')}<span><b>Где купить в СПб и Ленобласти</b> · Цены и наличие уточняйте по ссылкам под растениями.</span></p>
+  ${garden?firstLots():''}
+  ${stockFilter==='garden'?'':`<section id="balcony">
+    <h2>Дома и на балконе</h2>
+    <p>Для солнечного балкона подойдут томат и базилик, для полутени — фуксия и мята. ${balconyTip}</p>
+    <div class="cards nursery-cards">${expansionCards('balcony')}</div>
+  </section>`}
+  ${garden?`<section id="expansion">
+    <h2>Ещё для участка</h2>
+    <p>Попробуйте эти растения после первой зимовки. Расчёт продаж охватывает только три сорта из плана первого сезона.</p>
+    <div class="cards nursery-cards">${expansionCards('garden')}</div>
+  </section>
+  ${firstSeason()}`:''}
+  </section>`
+}
+function firstLots(){
+  return `<div class="nursery-plan"><div><b>Первый сезон</b><p>Дорастите три сорта в контейнерах. Расширение планируйте после проверки первой зимовки.</p></div>
   <div>Партия<strong>${lotSum(l=>l.count)} шт.</strong></div>
   <div>Закупка<strong>${moneyRange(purchaseMin,purchaseMax)}</strong></div>
   <div>Если продать всё<strong>${rub(planned)}</strong></div></div>
@@ -77,18 +101,15 @@ function nurseryView(){
     return `<div><button data-open="${id}">${art(id)}<b>${l.name} · ${l.count} шт.</b>
     <small>${i===2?'Гортензия метельчатая':'Туя западная'} · ${l.latin}</small>
     <p>${nurseryPlants[i][4].split('.')[0]}.</p>
-    <span>Закупка за шт. <strong>${moneyRange(l.low,l.high)}</strong></span>
+    <span>План закупки за шт. <strong>${moneyRange(l.low,l.high)}</strong></span>
     <span>Продажа за шт. <strong>${rub(l.price)}</strong></span>
     <span>За всю партию <strong>${rub(l.count*l.price)}</strong></span>
     <span>Посадка в горшок <strong>${potDates(i)}</strong></span>
-    <em>Уход и зимовка</em></button>${bookmark(id)}</div>`
-  }).join('')}</div>
-  <section id="expansion">
-    <h2>Пять вариантов для расширения</h2>
-    <p>Пробные партии после первой зимовки. Эти растения не входят в закупку и выручку первого сезона.</p>
-    <div class="cards nursery-cards">${expansionCards()}</div>
-  </section>
-  <h2>План первого сезона</h2>
+    <em>Уход и зимовка</em></button>${bookmark(id)}${stockOffer(i)}</div>`
+  }).join('')}</div>`
+}
+function firstSeason(){
+  return `<h2>План первого сезона</h2>
   <p>Пример для весенней закупки укоренённых саженцев в Ленобласти. Учитывайте фактическую погоду и состояние корней. Продажа может перейти на следующий сезон.</p>
   <div class="months">${short.map((s,i)=>`<button data-season="${i}" aria-pressed="${month===i+1}" class="${month===i+1?'active':''}">${s}</button>`).join('')}</div>
   <p class="nursery-task" aria-live="polite"><b>${months[month-1]}</b> · ${nurseryMonths[month-1]}</p>
@@ -102,7 +123,7 @@ function nurseryView(){
   <p>После оттепелей проверяйте отвод воды. В конце зимы защитите туи от яркого солнца. Весной снимайте защиту постепенно, когда корни оттают. Посчитайте живые, ослабленные и погибшие растения по сортам. Только после этого решайте, какую партию покупать дальше.</p>
   ${nurseryRefs.slice(4).map(([,t,u])=>link([t,u])).join(' ')}</div></details>
   <h2>Расчёт продаж</h2>
-  <p>Цены взяты из вашего плана. Это ориентиры без проверки текущих предложений. Укажите, сколько саженцев удастся продать после доращивания. Закупка всей сотни остаётся в расчёте.</p>
+  <p>Цены в расчёте взяты из вашего плана. У продавцов размер саженцев и стоимость могут отличаться. Укажите, сколько растений удастся продать после доращивания. Закупка всей сотни остаётся в расчёте.</p>
   <form id="sales" onsubmit="return false">
   ${lots.map((l,i)=>`<label>${l.name} · из ${l.count}<input type="number" min="0" max="${l.count}" step="1" required name="lot${i}" value="${nurseryState.sold[i]}"></label>`).join('')}
   <label>Прочие расходы, ₽<input type="number" name="cost" required min="0" step="1" value="${nurseryState.cost}"></label>
@@ -110,8 +131,7 @@ function nurseryView(){
   <p>Включите горшки, субстрат, доставку, воду, оборудование, укрытие, труд и другие расходы. При нуле учтена только закупка.</p>
   <div id="sales-result" aria-live="polite"></div><button data-defaults>Вернуть исходный расчёт</button>
   <h2>Идеи на будущее</h2>
-  <details><summary>Сезонные продажи и праздники</summary><div class="ideas">${nurseryIdeas(seasonalStock)}</div></details>
-  </section>`
+  <details><summary>Сезонные продажи и праздники</summary><div class="ideas">${nurseryIdeas(seasonalStock)}</div></details>`
 }
 function updateSales(){
   const form=$('#sales')

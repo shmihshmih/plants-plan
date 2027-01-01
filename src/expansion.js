@@ -4,6 +4,7 @@ allergySources.berryInfo=['РДКБ · Реакции на ягоды','https://
 const expansion = [
   {
     name:'Спирея японская «Литл Принцесс»', latin:'Little Princess',
+    offer:[beloostrov,'Саженец, 5 л','https://sagenec.com/listvennye-rasteniya/spirei/spireya-yaponskaya-little-princess-kontejner-5-0l'],
     purpose:'Компактные кусты для бордюров и невысоких изгородей.',
     site:'Солнце или полутень', dates:['','5-6','4-11','','6-7'],
     conditions:'На свету куст цветёт обильнее. Поставьте горшки на дренированную площадку так, чтобы кроны не затеняли соседей. Для однородной партии выбирайте сортовые укоренённые черенки.',
@@ -17,6 +18,7 @@ const expansion = [
   },
   {
     name:'Жимолость «Славянка»', latin:'Славянка',
+    offer:[['Славянская усадьба','Ленобласть, Веккелево'],'Саженцы от 2 лет','https://slavusadba.ru/sazhency-zhimolosti/zhimolost-slavyanka.html'],
     purpose:'Съедобные ягоды. Для урожая нужен другой сорт с одновременным цветением.',
     site:'Солнечное место', dates:['','4-5,8-9','4-11','6-7','5'],
     conditions:'Предложите покупателю второй совместимый сорт. Например, для «Славянки» указывают «Синюю птицу» и «Золушку». Уточните у местного питомника, совпадает ли цветение на вашем участке. Два куста одной «Славянки» задачу перекрёстного опыления не решают.',
@@ -30,6 +32,7 @@ const expansion = [
   },
   {
     name:'Хоста «Фрэнсис Вильямс»', latin:'Frances Williams',
+    offer:[beloostrov,'Саженец, 1,5 л','https://sagenec.com/hosty/hosta-zibolda-frances-williams'],
     purpose:'Крупные сизые листья с жёлтой каймой для тенистых цветников.',
     site:'Полутень или рассеянная тень', dates:['','5,8','4-10','','7-8'],
     conditions:'Выберите площадку без жаркого полуденного солнца и сильного ветра. Оставьте запас места для широких листьев. Сорт удобнее оценивать после полного разворачивания листвы.',
@@ -43,6 +46,7 @@ const expansion = [
   },
   {
     name:'Астильба «Пич Блоссом»', latin:'Peach Blossom',
+    offer:[beloostrov,'Саженец, 2 л','https://sagenec.com/astilby/astilba-yaponskaya-peach-blossom-kontejner-2-0l'],
     purpose:'Ранние нежно-розовые соцветия для влажной полутени.',
     site:'Полутень, утреннее солнце', dates:['','5,8','4-10','','6-7'],
     conditions:'Для японской астильбы выделите прохладную площадку в лёгкой тени. Подойдёт соседство с хостами, если проверять полив каждой культуры отдельно. Сроки цветения раннего сорта зависят от весеннего тепла.',
@@ -56,6 +60,7 @@ const expansion = [
   },
   {
     name:'Новогодняя ель в горшке', latin:'Ель обыкновенная · Picea abies',
+    offer:[['Вириде','Гатчинский район'],'Ель в горшке 3 л, предзаказ с апреля','https://viride.spb.ru/catalog/conifers/el-obyknovennaja/'],
     purpose:'Дерево к Новому году с последующей высадкой в сад.',
     site:'Улица, прохладная зимовка', dates:['','4-5','1-12','',''],
     conditions:'Для примера выбрана ель обыкновенная. Это уличное дерево, которому в дальнейшем понадобится просторный участок. Для продажи с последующей высадкой выбирайте экземпляры, выращенные в контейнерах.',
@@ -66,21 +71,36 @@ const expansion = [
     sale:'Осенью проверьте устойчивость дерева и целостность оплетённого корнями кома. В декабре выдайте памятку. В тепле держать вдали от батареи не дольше 7–10 дней. Возвращать в холод постепенно через прохладное светлое помещение. Если почки уже тронулись в рост, не выставлять сразу на мороз.',
     allergy:['irritant','Аромат хвои может раздражать дыхательные пути. На живом дереве могут быть споры плесени, способные вызвать симптомы аллергии в помещении. Перед выдачей осмотрите крону и субстрат.',['spruce']],
     refs:[['Роскачество','Как сохранить ёлку в горшке после праздников','https://rskrf.ru/tips/eksperty-obyasnyayut/kak-ukhazhivat-za-yelkoy-v-gorshke-v-domashnikh-usloviyakh/'],['Биолит','Ель обыкновенная · выбор места и посадка','https://rastenia-biolit.ru/internet-magazin/product/yel-obyknovennaya'],nurseryRefs[5]]
-  }
+  },
+  ...extraStock
 ]
+const stock=[...lots,...expansion]
 for(const p of expansion){
-  nurseryPlants.push([p.name,'Питомник','Контейнеры',p.dates,p.conditions,p.pot,p.water,p.feed,p.care,p.sale,
-    [...p.refs,nurseryRefs[3],nurseryRefs[4]],p.latin])
+  nurseryPlants.push([p.name,'Питомник',p.balcony?'Дом и балкон':'Контейнеры',p.dates,p.conditions,p.pot,p.water,p.feed,p.care,p.sale,
+    p.balcony?p.refs:[...p.refs,nurseryRefs[3],nurseryRefs[4]],p.latin])
   allergyNotes[p.name]=p.allergy
 }
 
-function expansionCards(){
-  return expansion.map((p,j)=>{
-    const id=nurseryStart+lots.length+j
+let stockFilter='all'
+const matchesStock=(p,filter=stockFilter)=>filter==='all'||Boolean(p.balcony)===(filter==='balcony')
+function stockFilters(){
+  return [['all','Все'],['garden','Участок'],['balcony','Дом и балкон']].map(([value,label])=>
+    `<button data-stock="${value}" aria-pressed="${stockFilter===value}">${label} <span>${stock.filter(p=>matchesStock(p,value)).length}</span></button>`
+  ).join('')
+}
+function stockOffer(j){
+  const [[seller,location],kind,url]=stock[j].offer
+  return `<a class="stock-offer" href="${url}" target="_blank" rel="noopener" aria-label="Где купить — ${nurseryPlants[j][0]} · ${seller} · ${location} · ${kind}">
+    ${icon('link')}<span><strong>${seller}</strong><small>${location}</small><small>${kind}</small></span></a>`
+}
+function expansionCards(filter){
+  return expansion.map((p,k)=>{
+    if(!matchesStock(p,filter))return ''
+    const j=lots.length+k,id=nurseryStart+j
     return `<div><button data-open="${id}">${art(id)}
       <b>${p.name}</b><small>${p.site}</small><p>${p.purpose}</p>
-      <small>Посадка в горшок · ${potDates(lots.length+j)}</small>
-      <em>Уход и зимовка</em></button>${bookmark(id)}</div>`
+      <small>${p.dates[0]?'Посев · '+dateRange(p.dates[0])+'<br>':''}Посадка в горшок · ${potDates(j)}</small>
+      <em>${p.annual?'Выращивание и сбор':'Уход и зимовка'}</em></button>${bookmark(id)}${stockOffer(j)}</div>`
   }).join('')
 }
 
@@ -96,15 +116,23 @@ const sites=[
   ['Славянка','Солнце','Жимолость рано трогается в рост. Поставьте рядом совместимый сорт для опыления.','Следите за влагой при наливе ягод. Не укорачивайте верхушки с почками.','После перевалки дайте время укорениться. Проверьте бирки сортов, защитите контейнеры.','Оставьте кусты в покое с утеплённым комом. В оттепель исключите застой воды.'],
   ['Фрэнсис Вильямс','Полутень или тень','После оттаивания постепенно уберите защиту. Укройте молодые листья при возвратных заморозках.','Берегите края листьев от солнца. Проверяйте листья и дно горшков на слизней.','После отмирания листьев уберите их. Прикопайте горшки на дренированном месте.','Корневища зимуют в покое. Сохраните метки и защиту горшков, следите за отводом талой воды.'],
   ['Пич Блоссом','Влажная полутень','Проверьте, не оголилось ли корневище, при необходимости подсыпьте рыхлую землю.','Держите субстрат слегка влажным. Не оставляйте воду в поддонах.','Прикройте оголённые корневища и прикопайте горшки до морозов.','Защитите корневища от промерзания. Следите, чтобы при оттепели горшки не стояли в воде.'],
-  ['Новогодняя ель','Рассеянный свет','После оттаивания осмотрите ком. Ель из помещения с молодым приростом приучайте к улице постепенно.','Проверяйте влагу в глубине кома и сохраняйте целой вершину.','Утеплите контейнеры. Перед выдачей подготовьте прохладное место для постепенной смены температуры.','Сохраните холодную зимовку с защитой корней. Не ставьте надолго в отапливаемое помещение.']
+  ['Новогодняя ель','Рассеянный свет','После оттаивания осмотрите ком. Ель из помещения с молодым приростом приучайте к улице постепенно.','Проверяйте влагу в глубине кома и сохраняйте целой вершину.','Утеплите контейнеры. Перед выдачей подготовьте прохладное место для постепенной смены температуры.','Сохраните холодную зимовку с защитой корней. Не ставьте надолго в отапливаемое помещение.'],
+  ...extraStock.map(p=>[p.shortName,p.site,...p.seasons])
 ]
-nurseryPlants.forEach(p=>p[10].push(winterRef))
-const potDates=j=>nurseryPlants[j][3][1].replace(/\d+/g,n=>short[n-1]).replaceAll('-', '–').replaceAll(',',', ')
+nurseryPlants.forEach((p,j)=>{if(!stock[j].balcony)p[10].push(winterRef)})
+const dateRange=range=>range.replace(/\d+/g,n=>short[n-1]).replaceAll('-', '–').replaceAll(',',', ')
+const potDates=j=>dateRange(nurseryPlants[j][3][1])
 const isPotMonth=(j,m)=>active(nurseryPlants[j][3][1],m)
 const isHoliday=(j,m)=>j===7&&(m===12||m===1)
 const seasonIndex=m=>m<=3||m>=11?5:m<=5?2:m<=8?3:4
+const balconyTip='Сезон на балконе — примерно с июня по август. Выносите горшки постепенно, когда ночи станут тёплыми. При похолодании забирайте домой.'
 function nurserySeasons(j){
   const [,light,spring,summer,fall,winter]=sites[j]
+  if(stock[j].balcony)return `<section class="storage"><h3>Дома и на балконе</h3>
+    <p><b>Весна · дома.</b> ${spring}</p>
+    <p><b>Лето · балкон после заморозков.</b> ${light}. ${summer}</p>
+    <p><b>Осень · дома.</b> ${fall}</p>
+    <p><b>Зима${stock[j].annual?' · перерыв':''}.</b> ${winter}</p></section>`
   return `<section class="storage"><h3>Где держать по сезонам</h3>
     <p><b>Весна · на улице после оттаивания.</b> ${spring}</p>
     <p><b>Лето · на улице.</b> ${light}. ${summer}</p>
@@ -112,60 +140,104 @@ function nurserySeasons(j){
     <p><b>Зима · на улице с защитой корней.</b> ${winter} ${j===7?spruceHoliday:'Тёплая квартира для зимовки не подходит.'}</p></section>`
 }
 function nurseryStorageHelp(){
-  return `<details class="winter-guide"><summary>Улица или дом? Как подготовить зимовку</summary><div>
-  <p>План рассчитан на укоренённые саженцы местной зимостойкости. В сезон все восемь культур держите на улице. Для зимовки нужна защита корней. Отапливаемая квартира для хранения не подходит.</p>
+  const balconyHelp=`<details><summary>Как перенести растения с балкона в дом</summary><div>
+  <p>Ориентируйтесь на ночную температуру у горшков. Лоджия без отопления тоже может промерзать. До холодов осмотрите листья с обеих сторон и поставьте растения отдельно от комнатной коллекции на время наблюдения.</p>
+  <p>Лимону и мяте выделите светлое окно, фуксии нужно прохладное место без мороза. Подробные условия есть в карточках. Для томата и базилика в календаре показан один сезон от посева до осеннего сбора.</p></div></details>`
+  if(stockFilter==='balcony')return balconyHelp
+  return `${stockFilter==='all'?balconyHelp:''}<details class="winter-guide"><summary>Как подготовить к зиме растения на участке</summary><div>
+  <p>Укоренённым садовым саженцам местной зимостойкости нужна холодная зимовка с защитой корней. Отапливаемая квартира для хранения не подходит.</p>
   <p>До промерзания почвы прикопайте горшки на участке без застоя воды либо сгруппируйте их в защищённом месте и утеплите стенки и промежутки. Корни в маленьком горшке промерзают быстрее, чем в грунте. Не перекрывайте дренаж. Для мелких или плохо укоренённых растений уточните условия холодного хранения у поставщика.</p>
   <p>Ноябрь — март показаны как ориентир. Утепляйте раньше при ранних морозах и снимайте защиту постепенно после оттаивания кома. Тепличные саженцы закаляйте, при ночных заморозках защищайте молодой прирост.</p>
   <p><b>Новогодняя ель.</b> ${spruceHoliday}</p>
   ${[winterRef,nurseryRefs[4],nurseryRefs[5],nurseryPlants[7][10][0]].map(([,subject,url])=>link([subject,url])).join(' ')}
   </div></details>`
 }
+// Одинаковые места и работы для ячейки года и карточки месяца.
+function stockMonth(j,m){
+  const p=stock[j], [name,light]=sites[j]
+  const planting=isPotMonth(j,m), sowing=active(nurseryPlants[j][3][0],m), visit=isHoliday(j,m)
+  let season=seasonIndex(m)
+  let style=season===5?'cold-time':'out-time'
+  let location=season===5?'Зимовка':'Улица · '+light.toLowerCase()
+  if(p.balcony){
+    if(m===3)season=2
+    const pause=p.annual&&!active(p.dates[2],m)
+    style=pause?'pause-time':season===3?'balcony-time':'home-time'
+    location=pause?'Перерыв':season===3?'Балкон':'Дом'
+    if(pause)season=5
+  }
+  const job=visit?spruceHoliday:sites[j][season]
+  return {j,name,light,location,style,planting,sowing,visit,job}
+}
+function stockYearRow(j){
+  const name=sites[j][0]
+  const cells=months.map((_,i)=>stockMonth(j,i+1))
+  const bands=[]
+  for(const {style,location} of cells){
+    const last=bands.at(-1)
+    if(last?.style===style)last.length++
+    else bands.push({style,location,length:1})
+  }
+  return `<div class="line">
+    <div class="name"><button data-open="${nurseryStart+j}">${art(nurseryStart+j)}<span>${name}<small>${potDates(j)}</small></span></button></div>
+    <div class="stock-track">
+      ${bands.map(b=>`<span class="${b.style}" style="grid-column:span ${b.length}">${b.location}</span>`).join('')}
+      ${cells.map(({planting,sowing,visit,location},i)=>{
+        const labels=[months[i],location]
+        if(sowing)labels.push('Посев')
+        if(planting)labels.push('Посадка в горшок')
+        if(visit)labels.push('Ель дома только на праздники')
+        const label=labels.join(' · ')
+        return `<button data-month="${i+1}" title="${label}" aria-label="${name}, ${label}">
+          ${sowing?'<i class="sow-time">'+icon('sprout')+'</i>':''}
+          ${planting?'<i class="pot-time">'+icon('shovel')+'</i>':''}
+          ${visit?'<i class="visit-time">'+icon('home')+'</i>':''}</button>`
+      }).join('')}
+    </div></div>`
+}
 function nurseryYearView(){
+  const garden=stockFilter!=='balcony',balcony=stockFilter!=='garden'
   return `<section class="stock-calendar">
     <div class="stock-key">
+      ${balcony?`<span><i class="sow-time">${icon('sprout')}</i>Посев дома</span>`:''}
       <span><i class="pot-time">${icon('shovel')}</i>Посадка в горшок</span>
-      <span><i class="out-time">${icon('leaf')}</i>На улице</span>
+      ${garden?`<span><i class="out-time">${icon('leaf')}</i>На улице</span>
       <span><i class="cold-time">${icon('calendar')}</i>Зимовка на улице с защитой корней</span>
-      <span><i class="visit-time">${icon('home')}</i>Ель дома до 7–10 дней</span>
+      <span><i class="visit-time">${icon('home')}</i>Ель дома до 7–10 дней</span>`:''}
+      ${balcony?`<span><i class="home-time">${icon('home')}</i>В помещении</span>
+      <span><i class="balcony-time">${icon('leaf')}</i>Балкон</span>`:''}
     </div>
-    <p>Показаны рекомендуемые сроки для готовых саженцев. Если корням ещё хватает места, перевалку можно отложить. Выберите месяц для подробностей.</p>
+    <p>${balcony?balconyTip:'Если корням ещё хватает места, перевалку можно отложить.'} Выберите месяц для подробностей.</p>
     <div class="sheet"><div class="table">
       <div class="line head"><strong>Растение</strong><div>${short.map((s,i)=>`<button data-month="${i+1}" aria-label="${months[i]}">${s}</button>`).join('')}</div></div>
-      ${sites.map(([name,light],j)=>`<div class="line">
-        <div class="name"><button data-open="${nurseryStart+j}">${art(nurseryStart+j)}<span>${name}<small>${potDates(j)}</small></span></button></div>
-        <div class="stock-track">
-          <span class="cold-time">Зимовка</span><span class="out-time">Улица · ${light.toLowerCase()}</span><span class="cold-time">Зимовка</span>
-          ${months.map((s,i)=>{
-            const m=i+1, planting=isPotMonth(j,m),visit=isHoliday(j,m)
-            const label=planting?'Посадка в горшок':visit?'Ель дома только на праздники':seasonIndex(m)===5?'Улица с защитой корней':'Улица'
-            return `<button data-month="${m}" title="${s} · ${label}" aria-label="${name}, ${s} · ${label}">${planting?'<i class="pot-time">'+icon('shovel')+'</i>':visit?'<i class="visit-time">'+icon('home')+'</i>':''}</button>`
-          }).join('')}
-        </div></div>`).join('')}
+      ${stock.map((p,j)=>matchesStock(p)?stockYearRow(j):'').join('')}
     </div></div>
-    <p><b>Все восемь культур зимуют в холоде.</b> На улице защитите корни в горшках до морозов. Для ели 7–10 дней в тепле — общий срок на все праздники.</p>
+    ${garden?'<p>На участке защитите корни в горшках до морозов. Для ели 7–10 дней в тепле — общий срок на все праздники.</p>':''}
     ${nurseryStorageHelp()}
   </section>`
 }
 function nurseryMonthView(m){
-  const season=seasonIndex(m)
-  const rows=sites.map(([name,light],j)=>({j,name,light,planting:isPotMonth(j,m)}))
-  rows.sort((a,b)=>Number(b.planting)-Number(a.planting))
-  const due=rows.filter(x=>x.planting).map(x=>x.name)
+  const rows=stock.flatMap((p,j)=>matchesStock(p)?[stockMonth(j,m)]:[])
+  const due=r=>r.sowing||r.planting
+  rows.sort((a,b)=>Number(due(b))-Number(due(a)))
+  const pot=rows.filter(x=>x.planting).map(x=>x.name)
+  const sow=rows.filter(x=>x.sowing).map(x=>x.name)
   return `<section class="stock-calendar">
     <div class="months">${short.map((s,i)=>`<button data-month="${i+1}" aria-pressed="${m===i+1}" class="${m===i+1?'active':''}">${s}</button>`).join('')}</div>
     <h2>${months[m-1]}</h2>
-    <p class="nursery-task"><b>${due.length?'Посадка и перевалка в горшки':'Плановой посадки в горшки нет'}</b>${due.length?' · '+due.join(', '):''}</p>
-    <p>${nurseryMonths[m-1]}</p>
-    <div class="stock-list">${rows.map(({j,light,planting})=>{
+    <p class="nursery-task">${sow.length?'<b>Посев дома</b> · '+sow.join(', ')+'<br>':''}
+    <b>${pot.length?'Посадка и перевалка в горшки':'Плановой перевалки в горшки нет'}</b>${pot.length?' · '+pot.join(', '):''}</p>
+    ${stockFilter==='balcony'?'':'<p><b>На участке.</b> '+nurseryMonths[m-1]+'</p>'}
+    ${stockFilter!=='garden'&&m>=5&&m<=9?'<p>'+balconyTip+'</p>':''}
+    <div class="stock-list">${rows.map(({j,light,location,style,planting,sowing,visit,job})=>{
       const id=nurseryStart+j
-      const cold=season===5
-      const location=cold?'Улица · защита корней':'Улица · '+light.toLowerCase()
-      const job=isHoliday(j,m)?spruceHoliday:sites[j][season]
+      const tag=style==='cold-time'?'Улица · защита корней':style==='balcony-time'?'Балкон · '+light.toLowerCase():location
       return `<div><button data-open="${id}">${art(id)}
         <span><b>${plants[id][0]}</b><span class="stock-tags">
+        ${sowing?'<i class="sow-time">Посев дома</i>':''}
         ${planting?'<i class="pot-time">Посадка в горшок</i>':''}
-        <i class="${cold?'cold-time':'out-time'}">${location}</i>
-        ${isHoliday(j,m)?'<i class="visit-time">Дом · до 7–10 дней</i>':''}</span>
+        <i class="${style}">${tag}</i>
+        ${visit?'<i class="visit-time">Дом · до 7–10 дней</i>':''}</span>
         ${job}</span></button>${bookmark(id)}</div>`
     }).join('')}</div>
     ${nurseryStorageHelp()}
